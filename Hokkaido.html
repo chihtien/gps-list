@@ -22,17 +22,27 @@
       }
     }
   </script>
+  <style>
+    /* 隱藏篩選列橫向卷軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
 <body class="bg-slate-100/80 text-slate-700 antialiased min-h-screen flex flex-col">
 
-  <!-- 頂部導覽與標題區（冬日霧藍白質感） -->
-  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 shadow-sm">
+  <!-- 頂部導覽與標題區（沉穩冬日霧藍白配色） -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <!-- 品牌與標題 -->
+        <!-- 品牌圖示與標題 -->
         <div class="flex items-center gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-slate-700 text-sky-100 flex items-center justify-center shadow-sm shrink-0">
-            <!-- Snowflake / Compass Travel Icon -->
+            <!-- 雪花旅遊圖示 -->
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="2" x2="22" y1="12" y2="12"/>
               <line x1="12" x2="12" y1="2" y2="22"/>
@@ -46,32 +56,49 @@
             <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight leading-snug">
               皮皮旅行手帳｜北海道・函館元町
             </h1>
-            <p class="text-xs text-slate-500 mt-0.5">點擊任一 GPS 座標卡片，立即複製精確字串至剪貼簿</p>
+            <p class="text-xs text-slate-500 mt-0.5">
+              點擊任一座標立即複製，並以<span class="text-[#dc2626] font-semibold">紅色</span>持久標示（自動記憶狀態）
+            </p>
           </div>
         </div>
 
-        <!-- 關鍵字搜尋框 -->
-        <div class="relative w-full md:w-64">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-            </svg>
+        <!-- 搜尋框與重設按鈕 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+          <div class="relative w-full sm:w-60">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="搜尋分類或座標..."
+              class="w-full pl-9 pr-9 py-2 bg-slate-100/90 border border-slate-200/80 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition-all"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              aria-label="清除搜尋"
+              class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
           </div>
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="搜尋分類或座標..."
-            class="w-full pl-9 pr-9 py-2 bg-slate-100/90 border border-slate-200/80 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition-all"
-          />
+
+          <!-- 重設已標示狀態按鈕 -->
           <button
-            id="clearSearchBtn"
+            id="resetMarkedBtn"
             type="button"
-            aria-label="清除搜尋"
-            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border border-red-200 bg-red-50 text-[#dc2626] hover:bg-red-100 hover:border-red-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0 cursor-pointer"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
             </svg>
+            <span>重設已標示狀態</span>
           </button>
         </div>
       </div>
@@ -84,17 +111,27 @@
   </header>
 
   <!-- 主要內容區 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <!-- 統計資訊與提示 -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 text-sm text-slate-500">
-      <div id="statsText" class="font-medium text-slate-600">載入中...</div>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- 即時統計資訊卡 -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span class="text-slate-600">
+          總筆數：<strong id="totalCountText" class="text-slate-800 font-semibold">11</strong> 筆
+        </span>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <span class="text-slate-600">
+          已複製標紅：<strong id="markedCountText" class="text-[#dc2626] font-bold">0</strong> 筆
+        </span>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <span id="visibleCountText" class="text-slate-500 text-xs sm:text-sm">顯示中：11 筆</span>
+      </div>
       <div class="flex items-center gap-2 text-xs text-slate-400">
-        <span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
-        <span>點擊座標複製字串 ・ 點擊右側圖示開啟 Google Maps</span>
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#dc2626]"></span>
+        <span>已複製並保留紅色標示</span>
       </div>
     </div>
 
-    <!-- 座標分類區塊 -->
+    <!-- 座標分類區塊容器 -->
     <div id="contentContainer" class="space-y-8">
       <!-- 由 JS 動態渲染 -->
     </div>
@@ -112,8 +149,8 @@
   </main>
 
   <!-- 頁尾 -->
-  <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white/40">
-    皮皮旅行手帳｜北海道・函館元町 · 私人旅遊座標清單
+  <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white/50 mt-8">
+    皮皮旅行手帳｜北海道・函館元町 · 私人旅遊座標清單（狀態已自動保存於本機瀏覽器）
   </footer>
 
   <!-- Toast 通知 -->
@@ -123,29 +160,25 @@
     aria-live="polite"
     class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800/95 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none translate-y-3 transition-all duration-200 backdrop-blur-sm max-w-[92vw]"
   >
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="20 6 9 17 4 12"/>
     </svg>
-    <span id="toastText" class="font-mono text-xs sm:text-sm truncate">已複製！</span>
+    <span id="toastText" class="truncate">已複製！</span>
   </div>
-
-  <!-- 隱藏卷軸但保留滑動功能 -->
-  <style>
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
 
   <script>
     /**
-     * 完整資料來源（保留原始座標字串與空格格式，共 3 個分類、11 筆座標）
+     * localStorage 儲存鍵名
+     */
+    const STORAGE_KEY = "pipi_travel_hakodate_marked_coords_v1";
+
+    /**
+     * 完整資料來源（保留原始空白與逗號格式，共 3 個分類、11 筆座標）
      */
     const travelData = [
       {
+        id: "hakodate",
+        label: "北海道・函館元町",
         category: "北海道・函館元町",
         coords: [
           "41.760928, 140.714118",
@@ -159,12 +192,16 @@
         ]
       },
       {
+        id: "canada",
+        label: "加拿大雪點",
         category: "加拿大雪點-康吉克蘇瓦盧爪克",
         coords: [
           "59.515117,-64.440499"
         ]
       },
       {
+        id: "today",
+        label: "今日雪點",
         category: "今日雪點",
         coords: [
           "59.611691,-64.711254",
@@ -173,23 +210,55 @@
       }
     ];
 
+    /**
+     * 從 localStorage 讀取已標示為紅色的座標集合
+     */
+    function loadMarkedCoords() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return new Set();
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? new Set(parsed) : new Set();
+      } catch (err) {
+        return new Set();
+      }
+    }
+
+    /**
+     * 將已標示為紅色的座標寫入 localStorage
+     */
+    function saveMarkedCoords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(markedCoords)));
+      } catch (err) {
+        // 忽略瀏覽器無痕或儲存空間受限錯誤
+      }
+    }
+
     // 狀態管理
-    let activeCategory = "ALL";
+    const markedCoords = loadMarkedCoords();
+    let activeCategoryId = "ALL";
     let searchQuery = "";
     let toastTimer = null;
+
+    // 總筆數
+    const totalCoordsCount = travelData.reduce((sum, group) => sum + group.coords.length, 0);
 
     // DOM 元素
     const filterContainer = document.getElementById("filterContainer");
     const contentContainer = document.getElementById("contentContainer");
-    const statsText = document.getElementById("statsText");
+    const totalCountText = document.getElementById("totalCountText");
+    const markedCountText = document.getElementById("markedCountText");
+    const visibleCountText = document.getElementById("visibleCountText");
     const emptyState = document.getElementById("emptyState");
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const resetMarkedBtn = document.getElementById("resetMarkedBtn");
     const toast = document.getElementById("toast");
     const toastText = document.getElementById("toastText");
 
     /**
-     * 複製文字至剪貼簿（支援 HTTPS 現代瀏覽器與本機 file:// fallback）
+     * 複製文字至剪貼簿（優先使用 navigator.clipboard.writeText，並附傳統 execCommand 備援）
      */
     async function copyToClipboard(text) {
       if (navigator.clipboard && window.isSecureContext) {
@@ -197,7 +266,7 @@
           await navigator.clipboard.writeText(text);
           return true;
         } catch (err) {
-          // 繼續使用 execCommand fallback
+          // 若剪貼簿權限受限則使用傳統 execCommand 備援
         }
       }
       return fallbackCopyText(text);
@@ -223,10 +292,10 @@
     }
 
     /**
-     * 顯示底部 Toast 通知
+     * 顯示底部 Toast 提示訊息
      */
-    function showToast(coord) {
-      toastText.textContent = `已複製：${coord}`;
+    function showToast(message) {
+      toastText.textContent = message;
       toast.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
       toast.classList.add("opacity-100", "translate-y-0");
 
@@ -236,29 +305,38 @@
       toastTimer = setTimeout(() => {
         toast.classList.remove("opacity-100", "translate-y-0");
         toast.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
-      }, 1600);
+      }, 1700);
     }
 
     /**
-     * 渲染分類篩選按鈕列
+     * 更新頂部統計數字與重設按鈕狀態
+     */
+    function updateStats(visibleCount) {
+      totalCountText.textContent = totalCoordsCount;
+      markedCountText.textContent = markedCoords.size;
+      visibleCountText.textContent = `顯示中：${visibleCount} 筆`;
+      resetMarkedBtn.disabled = markedCoords.size === 0;
+    }
+
+    /**
+     * 渲染分類篩選按鈕列（全部、北海道・函館元町、加拿大雪點、今日雪點）
      */
     function renderFilters() {
-      const totalCount = travelData.reduce((sum, group) => sum + group.coords.length, 0);
       filterContainer.innerHTML = "";
 
       filterContainer.appendChild(
-        createFilterButton("ALL", `全部 (${totalCount})`)
+        createFilterButton("ALL", `全部 (${totalCoordsCount})`)
       );
 
       travelData.forEach(group => {
         filterContainer.appendChild(
-          createFilterButton(group.category, `${group.category} (${group.coords.length})`)
+          createFilterButton(group.id, `${group.label} (${group.coords.length})`)
         );
       });
     }
 
     function createFilterButton(value, label) {
-      const isActive = activeCategory === value;
+      const isActive = activeCategoryId === value;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = label;
@@ -270,7 +348,7 @@
       ].join(" ");
 
       btn.addEventListener("click", () => {
-        activeCategory = value;
+        activeCategoryId = value;
         renderFilters();
         renderContent();
       });
@@ -279,21 +357,22 @@
     }
 
     /**
-     * 渲染座標分類與卡片
+     * 渲染座標分類區塊與卡片
      */
     function renderContent() {
       const q = searchQuery.trim().toLowerCase();
       contentContainer.innerHTML = "";
 
-      let visibleGroups = 0;
       let visibleCoords = 0;
 
       travelData.forEach(group => {
-        if (activeCategory !== "ALL" && group.category !== activeCategory) {
+        if (activeCategoryId !== "ALL" && group.id !== activeCategoryId) {
           return;
         }
 
-        const categoryMatches = group.category.toLowerCase().includes(q);
+        const categoryMatches =
+          group.category.toLowerCase().includes(q) ||
+          group.label.toLowerCase().includes(q);
         const filteredCoords = q
           ? group.coords.filter(coord => categoryMatches || coord.toLowerCase().includes(q))
           : group.coords;
@@ -302,13 +381,12 @@
           return;
         }
 
-        visibleGroups++;
         visibleCoords += filteredCoords.length;
 
         const section = document.createElement("section");
         section.className = "space-y-3";
 
-        // 分類標題與數量徽章
+        // 分類標題列
         const headerRow = document.createElement("div");
         headerRow.className = "flex items-center gap-2.5";
 
@@ -336,98 +414,56 @@
         contentContainer.appendChild(section);
       });
 
-      const totalCoords = travelData.reduce((sum, g) => sum + g.coords.length, 0);
-      statsText.textContent =
-        visibleCoords === totalCoords
-          ? `共 ${visibleGroups} 個分類、${totalCoords} 筆座標`
-          : `篩選結果：${visibleGroups} 個分類、${visibleCoords} / ${totalCoords} 筆座標`;
-
+      updateStats(visibleCoords);
       emptyState.classList.toggle("hidden", visibleCoords > 0);
     }
 
     /**
-     * 建立單一座標卡片（點擊卡片複製，右側圖示另開 Google Maps）
+     * 建立單一座標卡片
+     * 已複製的座標會套用鮮明紅色 (#dc2626)、淺紅底色與紅邊框並顯示「已複製」小標籤
      */
     function createCoordCard(coord) {
-      const wrapper = document.createElement("div");
-      wrapper.className =
-        "group relative flex items-center justify-between bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:border-sky-300 hover:shadow-md transition-all duration-150 overflow-hidden";
+      const isMarked = markedCoords.has(coord);
 
-      // 主體複製按鈕
+      const wrapper = document.createElement("div");
+      wrapper.className = getWrapperClass(isMarked);
+
+      // 主體點擊區域（複製座標並標示紅色）
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.title = `點擊複製 ${coord}`;
       copyBtn.className =
-        "flex-1 flex items-center justify-between gap-2 px-4 py-3.5 text-left cursor-pointer focus:outline-none focus:bg-sky-50/50 transition-colors min-w-0";
+        "flex-1 flex items-center justify-between gap-2 px-4 py-3.5 text-left cursor-pointer focus:outline-none min-w-0";
 
       const textWrap = document.createElement("div");
       textWrap.className = "flex flex-col min-w-0";
 
+      // GPS 座標字串（保持原始格式）
       const coordEl = document.createElement("span");
-      coordEl.className =
-        "font-mono text-sm sm:text-[15px] font-medium text-slate-800 group-hover:text-sky-800 tracking-tight truncate transition-colors";
+      coordEl.className = getCoordClass(isMarked);
       coordEl.textContent = coord;
 
-      const hintEl = document.createElement("span");
-      hintEl.className =
-        "text-[11px] font-medium text-slate-400 group-hover:text-sky-600 mt-0.5 transition-colors";
-      hintEl.textContent = "點擊複製座標";
+      // 狀態小標籤列
+      const statusRow = document.createElement("div");
+      statusRow.className = "flex items-center gap-1.5 mt-1";
 
+      const statusBadge = document.createElement("span");
+      statusBadge.className = getStatusBadgeClass(isMarked);
+      statusBadge.textContent = isMarked ? "已複製" : "點擊複製座標";
+
+      statusRow.appendChild(statusBadge);
       textWrap.appendChild(coordEl);
-      textWrap.appendChild(hintEl);
+      textWrap.appendChild(statusRow);
 
+      // 圖示
       const iconWrap = document.createElement("span");
-      iconWrap.className = "shrink-0 text-slate-300 group-hover:text-sky-500 transition-colors";
-      const copySvg = `
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-        </svg>
-      `;
-      const checkSvg = `
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"/>
-        </svg>
-      `;
-      iconWrap.innerHTML = copySvg;
+      iconWrap.className = getIconWrapClass(isMarked);
+      iconWrap.innerHTML = isMarked ? getCheckSvg() : getCopySvg();
 
       copyBtn.appendChild(textWrap);
       copyBtn.appendChild(iconWrap);
 
-      let resetTimer = null;
-      copyBtn.addEventListener("click", async () => {
-        const ok = await copyToClipboard(coord);
-        if (ok) {
-          showToast(coord);
-
-          wrapper.classList.remove("bg-white", "border-slate-200/90");
-          wrapper.classList.add("bg-sky-50", "border-sky-400", "ring-2", "ring-sky-100");
-          coordEl.classList.remove("text-slate-800", "group-hover:text-sky-800");
-          coordEl.classList.add("text-sky-900");
-          hintEl.classList.remove("text-slate-400", "group-hover:text-sky-600");
-          hintEl.classList.add("text-sky-600");
-          hintEl.textContent = "已複製！";
-          iconWrap.classList.remove("text-slate-300", "group-hover:text-sky-500");
-          iconWrap.classList.add("text-sky-600");
-          iconWrap.innerHTML = checkSvg;
-
-          if (resetTimer) clearTimeout(resetTimer);
-          resetTimer = setTimeout(() => {
-            wrapper.classList.remove("bg-sky-50", "border-sky-400", "ring-2", "ring-sky-100");
-            wrapper.classList.add("bg-white", "border-slate-200/90");
-            coordEl.classList.remove("text-sky-900");
-            coordEl.classList.add("text-slate-800", "group-hover:text-sky-800");
-            hintEl.classList.remove("text-sky-600");
-            hintEl.classList.add("text-slate-400", "group-hover:text-sky-600");
-            hintEl.textContent = "點擊複製座標";
-            iconWrap.classList.remove("text-sky-600");
-            iconWrap.classList.add("text-slate-300", "group-hover:text-sky-500");
-            iconWrap.innerHTML = copySvg;
-          }, 1500);
-        }
-      });
-
-      // 右側 Google Maps 連結（移除多餘空白以便地圖精準定位）
+      // 右側 Google Maps 按鈕
       const mapQuery = coord.replace(/\s+/g, "");
       const mapLink = document.createElement("a");
       mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
@@ -435,19 +471,90 @@
       mapLink.rel = "noopener noreferrer";
       mapLink.title = "在 Google Maps 開啟此座標";
       mapLink.setAttribute("aria-label", `在 Google Maps 開啟 ${coord}`);
-      mapLink.className =
-        "self-stretch flex items-center justify-center px-3.5 border-l border-slate-100 text-slate-400 hover:text-sky-700 hover:bg-sky-50/70 transition-colors shrink-0";
+      mapLink.className = getMapLinkClass(isMarked);
       mapLink.innerHTML = `
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
           <circle cx="12" cy="10" r="3"/>
         </svg>
+        <span>地圖</span>
       `;
+
+      // 點擊複製事件
+      copyBtn.addEventListener("click", async () => {
+        const success = await copyToClipboard(coord);
+        if (success) {
+          markedCoords.add(coord);
+          saveMarkedCoords();
+          showToast(`已複製：${coord}`);
+
+          // 立即更新為持久紅色狀態
+          wrapper.className = getWrapperClass(true);
+          coordEl.className = getCoordClass(true);
+          statusBadge.className = getStatusBadgeClass(true);
+          statusBadge.textContent = "已複製";
+          iconWrap.className = getIconWrapClass(true);
+          iconWrap.innerHTML = getCheckSvg();
+          mapLink.className = getMapLinkClass(true);
+
+          const visibleNow = document.querySelectorAll("#contentContainer section .grid > div").length;
+          updateStats(visibleNow);
+        }
+      });
 
       wrapper.appendChild(copyBtn);
       wrapper.appendChild(mapLink);
 
       return wrapper;
+    }
+
+    // 樣式輔助函式
+    function getWrapperClass(isMarked) {
+      return [
+        "group relative flex items-center justify-between rounded-2xl border shadow-sm transition-all duration-150 overflow-hidden",
+        isMarked
+          ? "bg-red-50 border-red-400 ring-1 ring-red-200"
+          : "bg-white border-slate-200/90 hover:border-sky-300 hover:shadow-md"
+      ].join(" ");
+    }
+
+    function getCoordClass(isMarked) {
+      return [
+        "font-mono text-sm sm:text-[15px] font-semibold tracking-tight truncate transition-colors",
+        isMarked
+          ? "text-[#dc2626]"
+          : "text-slate-800 group-hover:text-sky-800"
+      ].join(" ");
+    }
+
+    function getStatusBadgeClass(isMarked) {
+      return isMarked
+        ? "inline-flex items-center px-1.5 py-0.5 rounded-md bg-red-100 text-[#dc2626] text-[10px] font-semibold leading-none"
+        : "text-[11px] font-medium text-slate-400 group-hover:text-sky-600 transition-colors";
+    }
+
+    function getIconWrapClass(isMarked) {
+      return [
+        "shrink-0 transition-colors",
+        isMarked ? "text-[#dc2626]" : "text-slate-300 group-hover:text-sky-500"
+      ].join(" ");
+    }
+
+    function getMapLinkClass(isMarked) {
+      return [
+        "self-stretch flex flex-col items-center justify-center gap-0.5 px-3.5 border-l text-[11px] font-medium transition-colors shrink-0",
+        isMarked
+          ? "border-red-200 text-red-500 hover:bg-red-100/80 hover:text-[#dc2626]"
+          : "border-slate-100 text-slate-400 hover:bg-sky-50/80 hover:text-sky-700"
+      ].join(" ");
+    }
+
+    function getCopySvg() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+    }
+
+    function getCheckSvg() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
     }
 
     // 搜尋事件
@@ -457,12 +564,22 @@
       renderContent();
     });
 
+    // 清除搜尋事件
     clearSearchBtn.addEventListener("click", () => {
       searchQuery = "";
       searchInput.value = "";
       clearSearchBtn.classList.add("hidden");
       searchInput.focus();
       renderContent();
+    });
+
+    // 重設所有紅色標示狀態（同時清除 localStorage）
+    resetMarkedBtn.addEventListener("click", () => {
+      if (markedCoords.size === 0) return;
+      markedCoords.clear();
+      saveMarkedCoords();
+      renderContent();
+      showToast("已重設所有紅色標示狀態");
     });
 
     // 初始化
